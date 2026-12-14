@@ -1,35 +1,48 @@
-## Monopond Outgoing Fax API
+# Monopond Fax API
 
-### Overview
-This SOAP-based API brings you the ability to send faxes programmatically from your applications.
+## Outgoing fax via SOAP
 
-Using this API you are able to both send a single document to a single destination and, or broadcast a single document to multiple destinations. In either scenario you can manage fax related parameters individually, such as:
+The [outgoing API guide](https://github.com/Monopond/fax-api/wiki/Outgoing-Fax-SOAP-API) covers authentication, single and broadcast submissions, status queries and message controls. You can schedule transmissions and configure sender identification, retries, resolution, headers and blocking filters such as Australia's DNCR and the UK's FPS.
 
-Enabling support for specific blocking filters:
+| SOAP v2.1 | Value |
+| --- | --- |
+| Production WSDL | [Download the service description](https://faxapi.monopond.com/api/fax/v2.1?wsdl) |
+| Production service | `https://faxapi.monopond.com/api/fax/v2.1` |
+| XML namespace | `https://api.monopond.com/fax/soap/v2.1` |
 
-+ Australia: Do Not Call Register (DNCR)
-+ UK: Fax Preference Service (FPS)
+Use the service address from the WSDL for SOAP requests. The namespace identifies XML elements. Ask Monopond Support for a test WSDL and credentials. Production submissions can deliver real faxes and incur charges. Check status before retrying an uncertain submission.
 
-Customising connection settings:
+## Clients
 
-+ Transmitting Subscriber Identification (TSID) string to identify you as the sender of the fax.
-+ The number of retries when attempting to connect.
-+ Resolution setting of the fax document.
-+ The header format and content that appears at the top of the transmitted fax.
+Each repository describes its runtime requirements and the operations it wraps. Start with its offline checks before connecting to a service.
 
-Scheduling options:
+- [C#](https://github.com/Monopond/fax-api-client-csharp)
+- [Java](https://github.com/Monopond/fax-api-client-java)
+- [PHP](https://github.com/Monopond/fax-api-client-php)
+- [Python](https://github.com/Monopond/fax-api-client-python)
+- [Ruby](https://github.com/Monopond/fax-api-client-ruby)
 
-+ Specify the date and time you would like the transmission to start.
+The [Perl repository](https://github.com/Monopond/fax-api-client-perl) is a placeholder with no implementation.
 
-### Outgoing Fax API Usage
-**For details on using the API, please see the [Outgoing Fax API page](https://github.com/Monopond/fax-api/wiki/Outgoing-Fax-SOAP-API).**
+### Check for contract changes
 
-## Monopond Incoming Fax API
+With Python 3.10+ and all five client repositories checked out next to this repository, run the following from the repository root.
 
-### Overview
-This API brings you the ability to receive faxes programmatically. Since a number is needed to be able to receive messages, this API also gives you the ability subscribe to fax numbers programatically.
+```sh
+python3 check_contract.py --clients ..
+```
 
-Using this REST API, you are able to view a list of available fax numbers and select numbers for purchase. Once subscribed to a fax number, the service allows you to receive documents that have been faxed to your fax number directly to your email inbox. Whenever a fax is received, we send an email to each of the recipients with the fax document attached as TIFF, PDF or PNG. The service also allows our platform to post fax results to you via http.
+To compare the published WSDL with the same reviewed version, download it to a temporary file. This sends a public GET without credentials.
 
-### Incoming Fax API Usage
-**For details on using the API, please see the [Incoming Fax API page](https://github.com/Monopond/fax-api/wiki/Incoming-Fax-REST-API).**
+```sh
+wsdl=$(mktemp) || exit 1
+curl -fsS 'https://faxapi.monopond.com/api/fax/v2.1?wsdl' -o "$wsdl" && python3 check_contract.py --wsdl "$wsdl"
+```
+
+Both options can be combined. The JSON report covers the requested inputs. Exit 0 means they match, 1 means an input could not be read and 2 indicates a difference. The four WSDL checksums are sensitive to formatting except for outer whitespace and line endings. The C# check only looks for the endpoint and namespace in the proxy source.
+
+Review a changed WSDL before updating the checksum. Compare operations, types and binding addresses, refresh affected fixtures or proxies, and run the client tests. A matching checksum alone cannot verify behavior.
+
+## Incoming fax via REST
+
+The [incoming API guide](https://github.com/Monopond/fax-api/wiki/Incoming-Fax-REST-API) covers number availability, subscriptions, email delivery and result notifications. Incoming fax uses a separate REST API.
